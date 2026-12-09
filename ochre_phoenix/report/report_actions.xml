@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_appointment" model="ir.actions.report">
+        <field name="name">Dealer appointment letter</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_phoenix.report_appointment</field>
+        <field name="print_report_name">'Appointment - %s' % (object.partner_id.name or object.name)</field>
+    </record>
+    <record id="action_report_booking" model="ir.actions.report">
+        <field name="name">Season booking confirmation</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_phoenix.report_booking</field>
+        <field name="print_report_name">'Booking - %s' % (object.name)</field>
+    </record>
+    <record id="action_report_kyc" model="ir.actions.report">
+        <field name="name">Dealer KYC sheet</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ochre_phoenix.report_kyc</field>
+        <field name="print_report_name">'KYC - %s' % (object.name)</field>
+    </record>
+</odoo>

@@ -1,0 +1,33 @@
+id,name,model_id,group_id/id,operation,domain
+access_district_user,district read,ochre.phoenix.district,base.group_user,r,
+access_district_dir,district manage,ochre.phoenix.district,ochre_phoenix.group_director,crud,
+access_crop_user,crop read,ochre.phoenix.crop,base.group_user,r,
+access_crop_dir,crop manage,ochre.phoenix.crop,ochre_phoenix.group_director,crud,
+access_season_user,season read,ochre.phoenix.season,base.group_user,r,
+access_season_dir,season manage,ochre.phoenix.season,ochre_phoenix.group_director,crud,
+access_meeting_read,meeting read,ochre.phoenix.meeting,base.group_user,r,
+access_meeting_mkt,meeting manage,ochre.phoenix.meeting,ochre_phoenix.group_marketing,cru,
+access_meeting_head,meeting manage head,ochre.phoenix.meeting,ochre_phoenix.group_sales_head,cru,
+access_meeting_dir,meeting delete,ochre.phoenix.meeting,ochre_phoenix.group_director,crud,
+access_visit_read,visit read,ochre.phoenix.visit,base.group_user,r,"[('lead_id', 'access', 'read')]"
+access_visit_write,visit write,ochre.phoenix.visit,sales_team.group_sale_salesman,crud,"[('lead_id', 'access', 'write')]"
+access_bline_read,booking line read,ochre.phoenix.booking.line,base.group_user,r,"[('lead_id', 'access', 'read')]"
+access_bline_write,booking line write,ochre.phoenix.booking.line,sales_team.group_sale_salesman,crud,"[('lead_id', 'access', 'write')]"
+access_override_read,override read,ochre.phoenix.override,base.group_user,r,"[('lead_id', 'access', 'read')]"
+access_override_dir,override create,ochre.phoenix.override,ochre_phoenix.group_director,cr,
+access_demo_record_dir,demo record read,ochre.phoenix.demo.record,ochre_phoenix.group_director,r,
+access_lead_helpline,Helpline sees every farmer enquiry,crm.lead,ochre_phoenix.group_helpline,cru,"[('team_id.ochre_kind', '=', 'farmer')]"
+access_lead_accounts,Accounts sees dealer and booking records,crm.lead,ochre_phoenix.group_accounts,ru,"[('team_id.ochre_kind', 'in', ['dealer', 'booking'])]"
+access_lead_marketing_read,Marketing reads every lead,crm.lead,ochre_phoenix.group_marketing,r,
+access_lead_support,Support reads every lead,crm.lead,ochre_phoenix.group_support,r,
+access_team_support,Support reads teams,crm.team,ochre_phoenix.group_support,r,
+access_tag_support,Support reads tags,crm.tag,ochre_phoenix.group_support,r,
+access_lost_support,Support reads lost reasons,crm.lost.reason,ochre_phoenix.group_support,r,
+access_override_wiz,override wizard,ochre.phoenix.override.wizard,ochre_phoenix.group_director,crud,
+access_settings_wiz,settings wizard,ochre.phoenix.settings.wizard,ochre_phoenix.group_director,crud,
+access_give_access_wiz,give access wizard,ochre.phoenix.give.access,ochre_phoenix.group_director,crud,
+access_demo_wiz,demo wizard,ochre.phoenix.demo.wizard,ochre_phoenix.group_director,crud,
+access_reject_wiz,reject wizard,ochre.phoenix.reject.wizard,sales_team.group_sale_salesman,crud,
+access_demo_wiz_admin,demo wizard admin,ochre.phoenix.demo.wizard,base.group_system,crud,
+access_demo_record_admin,demo record admin,ochre.phoenix.demo.record,base.group_system,r,
+access_settings_wiz_admin,settings wizard admin,ochre.phoenix.settings.wizard,base.group_system,crud,

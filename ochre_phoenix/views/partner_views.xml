@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_phoenix" model="ir.ui.view">
+        <field name="name">res.partner.form.phoenix</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Dealer" name="ochre_dealer" invisible="not ochre_dealer_state">
+                    <group>
+                        <group>
+                            <field name="ochre_dealer_state"/>
+                            <field name="ochre_dealer_type"/>
+                            <field name="ochre_district_id"/>
+                            <field name="ochre_tso_id"/>
+                            <field name="ochre_appointed_on"/>
+                        </group>
+                        <group>
+                            <field name="ochre_fert_licence_no"/>
+                            <field name="ochre_fert_licence_valid"/>
+                            <field name="ochre_licence_state" decoration-danger="ochre_licence_state == 'expired'" decoration-warning="ochre_licence_state == 'expiring'"/>
+                            <field name="ochre_currency_id" invisible="1"/>
+                            <field name="ochre_credit_limit"/>
+                            <field name="ochre_credit_days"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_dealer_list" model="ir.ui.view">
+        <field name="name">res.partner.dealer.list</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="name"/>
+                <field name="ochre_dealer_type"/>
+                <field name="ochre_district_id"/>
+                <field name="ochre_tso_id" widget="many2one_avatar_user"/>
+                <field name="ochre_appointed_on"/>
+                <field name="ochre_fert_licence_valid"/>
+                <field name="ochre_licence_state" decoration-danger="ochre_licence_state == 'expired'" decoration-warning="ochre_licence_state == 'expiring'"/>
+                <field name="ochre_currency_id" column_invisible="1"/>
+                <field name="ochre_credit_limit" sum="Credit"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_partner_dealer_search" model="ir.ui.view">
+        <field name="name">res.partner.dealer.search</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="ochre_district_id"/><field name="ochre_tso_id"/>
+                <filter name="distributors" string="Distributors" domain="[('ochre_dealer_type', '=', 'distributor')]"/>
+                <filter name="retailers" string="Retailers" domain="[('ochre_dealer_type', '=', 'retailer')]"/>
+                <filter name="g_district" string="District" context="{'group_by': 'ochre_district_id'}"/>
+                <filter name="g_tso" string="Field executive" context="{'group_by': 'ochre_tso_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_dealers" model="ir.actions.act_window">
+        <field name="name">Appointed dealers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('ochre_dealer_state', '!=', False)]</field>
+        <field name="view_id" ref="view_partner_dealer_list"/>
+        <field name="search_view_id" ref="view_partner_dealer_search"/>
+    </record>
+</odoo>

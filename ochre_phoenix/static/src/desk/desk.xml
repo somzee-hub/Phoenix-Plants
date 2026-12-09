@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ochre_phoenix.Desk">
+        <div class="o_phx_desk h-100 overflow-auto">
+            <div class="o_phx_head">
+                <img src="/ochre_phoenix/static/src/img/ochre-logo.png" alt="Ochre" class="o_phx_logo"/>
+                <div class="o_phx_title">
+                    <h1>Sales Desk</h1>
+                    <div class="o_phx_sub" t-if="this.state.data">
+                        <t t-out="this.state.data.company"/> | <t t-out="this.state.data.today"/>
+                    </div>
+                </div>
+                <button class="btn btn-secondary ms-auto" t-on-click="() => this.load()">Refresh</button>
+            </div>
+            <div t-if="this.state.loading" class="p-4 text-muted">Loading...</div>
+            <t t-if="this.state.data and !this.state.loading">
+                <div class="o_phx_questions">
+                    <div class="o_phx_tip">
+                        <img src="/ochre_phoenix/static/src/img/doozie-small.png" alt="Doozie" class="o_phx_doozie"/>
+                        <div>
+                            <div class="o_phx_q">1. Where is every dealer, booking and farmer enquiry, and who is sitting on it?</div>
+                            <div class="o_phx_q">2. How much of the season is booked, and what is stopping the rest?</div>
+                            <div class="text-muted small mt-1">Click any number to open the records behind it.</div>
+                        </div>
+                    </div>
+                </div>
+                <t t-foreach="this.state.data.rows" t-as="row" t-key="row.title">
+                    <div class="o_phx_row">
+                        <h3 t-out="row.title"/>
+                        <div class="o_phx_tiles">
+                            <t t-foreach="row.tiles" t-as="tile" t-key="tile.label">
+                                <div t-attf-class="o_phx_tile o_phx_{{tile.tone or 'plain'}}" t-on-click="() => this.openTile(tile)">
+                                    <div class="o_phx_val" t-out="tile.value"/>
+                                    <div class="o_phx_lbl" t-out="tile.label"/>
+                                    <div class="o_phx_tsub" t-if="tile.sub" t-out="tile.sub"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+                <div class="o_phx_row" t-if="this.state.data.funnels.length">
+                    <h3>Pipelines by stage</h3>
+                    <t t-foreach="this.state.data.funnels" t-as="f" t-key="f.team">
+                        <div class="o_phx_funnel">
+                            <div class="o_phx_fteam" t-out="f.team"/>
+                            <t t-foreach="f.steps" t-as="s" t-key="s.name">
+                                <div class="o_phx_step" t-on-click="() => this.open('crm.lead', s.domain, f.team + ': ' + s.name)">
+                                    <div class="o_phx_scount" t-out="s.count"/>
+                                    <div class="o_phx_sname" t-out="s.name"/>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+                <div class="o_phx_row" t-if="this.state.data.worst.length">
+                    <h3>Stuck longest <span class="text-muted small ms-2">Director overrides so far: <t t-out="this.state.data.overrides"/></span></h3>
+                    <table class="table table-sm o_phx_table">
+                        <thead><tr><th>Record</th><th>Stage</th><th>Owner</th><th class="text-end">Days</th><th>What is stopping it</th><th t-if="this.state.data.money" class="text-end">Value</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="this.state.data.worst" t-as="w" t-key="w.id" t-on-click="() => this.openRecord(w.id)" class="o_phx_click">
+                                <td t-out="w.name"/><td t-out="w.stage"/><td t-out="w.owner"/>
+                                <td class="text-end" t-out="w.days"/><td class="text-danger" t-out="w.blocker"/>
+                                <td t-if="this.state.data.money" class="text-end" t-out="w.value"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="o_phx_foot">Made by ochre.digital</div>
+            </t>
+        </div>
+    </t>
+</templates>

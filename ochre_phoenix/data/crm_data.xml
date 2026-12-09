@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="team_dealer" model="crm.team">
+        <field name="name">Dealer Network</field>
+        <field name="ochre_kind">dealer</field>
+        <field name="sequence">1</field>
+        <field name="use_opportunities" eval="True"/>
+        <field name="use_leads" eval="False"/>
+    </record>
+    <record id="team_booking" model="crm.team">
+        <field name="name">Season Bookings</field>
+        <field name="ochre_kind">booking</field>
+        <field name="sequence">2</field>
+        <field name="use_opportunities" eval="True"/>
+        <field name="use_leads" eval="False"/>
+    </record>
+    <record id="team_helpline" model="crm.team">
+        <field name="name">Kisan Helpline</field>
+        <field name="ochre_kind">farmer</field>
+        <field name="sequence">3</field>
+        <field name="use_opportunities" eval="True"/>
+        <field name="use_leads" eval="False"/>
+    </record>
+
+    <!-- Dealer network -->
+    <record id="stage_d1" model="crm.stage">
+        <field name="name">New prospect</field><field name="sequence">101</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_dealer')])]"/>
+        <field name="requirements">Retailer or distributor who wants to stock Phoenix products.</field>
+    </record>
+    <record id="stage_d2" model="crm.stage">
+        <field name="name">Shop visited</field><field name="sequence">102</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_dealer')])]"/>
+        <field name="ochre_gate">visit</field>
+        <field name="ochre_group_ids" eval="[(6, 0, [ref('group_field_exec')])]"/>
+        <field name="requirements">At least one shop visit logged.</field>
+    </record>
+    <record id="stage_d3" model="crm.stage">
+        <field name="name">KYC and licence</field><field name="sequence">103</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_dealer')])]"/>
+        <field name="ochre_gate">kyc</field>
+        <field name="ochre_group_ids" eval="[(6, 0, [ref('group_field_exec')])]"/>
+        <field name="requirements">Fertilizer licence valid, GSTIN, PAN, district and shop photo.</field>
+    </record>
+    <record id="stage_d4" model="crm.stage">
+        <field name="name">Credit approved</field><field name="sequence">104</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_dealer')])]"/>
+        <field name="ochre_gate">credit</field>
+        <field name="ochre_group_ids" eval="[(6, 0, [ref('group_field_exec')])]"/>
+        <field name="requirements">Credit limit approved by the Sales Head, or a Director above his limit.</field>
+    </record>
+    <record id="stage_d5" model="crm.stage">
+        <field name="name">Appointed</field><field name="sequence">105</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_dealer')])]"/>
+        <field name="is_won" eval="True"/>
+        <field name="fold" eval="True"/>
+        <field name="ochre_gate">appoint</field>
+        <field name="ochre_group_ids" eval="[(6, 0, [ref('group_sales_head')])]"/>
+        <field name="requirements">Deposit confirmed by Accounts, licence valid, no other distributor in the district. Sales Head appoints.</field>
+    </record>
+
+    <!-- Season bookings -->
+    <record id="stage_b1" model="crm.stage">
+        <field name="name">Pre-season contact</field><field name="sequence">201</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_booking')])]"/>
+    </record>
+    <record id="stage_b2" model="crm.stage">
+        <field name="name">Requirement taken</field><field name="sequence">202</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_booking')])]"/>
+        <field name="ochre_gate">requirement</field>
+        <field name="requirements">Season, products and quantities entered.</field>
+    </record>
+    <record id="stage_b3" model="crm.stage">
+        <field name="name">Offer sent</field><field name="sequence">203</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_booking')])]"/>
+        <field name="ochre_gate">offer</field>
+        <field name="requirements">Scheme discount within the limit, or approved by a Director.</field>
+    </record>
+    <record id="stage_b4" model="crm.stage">
+        <field name="name">Booked</field><field name="sequence">204</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_booking')])]"/>
+        <field name="is_won" eval="True"/>
+        <field name="fold" eval="True"/>
+        <field name="ochre_gate">book</field>
+        <field name="requirements">Appointed dealer with a valid licence, booking advance confirmed by Accounts.</field>
+    </record>
+
+    <!-- Kisan helpline -->
+    <record id="stage_k1" model="crm.stage">
+        <field name="name">New enquiry</field><field name="sequence">301</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_helpline')])]"/>
+    </record>
+    <record id="stage_k2" model="crm.stage">
+        <field name="name">Called back</field><field name="sequence">302</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_helpline')])]"/>
+        <field name="ochre_gate">callback</field>
+        <field name="ochre_group_ids" eval="[(6, 0, [ref('group_helpline')])]"/>
+        <field name="requirements">Farmer reached on call.</field>
+    </record>
+    <record id="stage_k3" model="crm.stage">
+        <field name="name">Advice given</field><field name="sequence">303</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_helpline')])]"/>
+        <field name="ochre_gate">advice</field>
+        <field name="ochre_group_ids" eval="[(6, 0, [ref('group_helpline')])]"/>
+        <field name="requirements">Crop and advice recorded.</field>
+    </record>
+    <record id="stage_k4" model="crm.stage">
+        <field name="name">Linked to dealer</field><field name="sequence">304</field>
+        <field name="team_ids" eval="[(6, 0, [ref('team_helpline')])]"/>
+        <field name="is_won" eval="True"/>
+        <field name="fold" eval="True"/>
+        <field name="ochre_gate">link</field>
+        <field name="ochre_group_ids" eval="[(6, 0, [ref('group_helpline')])]"/>
+        <field name="requirements">Referred to an appointed dealer in the farmer's district.</field>
+    </record>
+
+    <record id="lost_credit" model="crm.lost.reason"><field name="name">Competitor gave longer credit</field></record>
+    <record id="lost_licence" model="crm.lost.reason"><field name="name">No valid fertilizer licence</field></record>
+    <record id="lost_price" model="crm.lost.reason"><field name="name">Price or scheme not matched</field></record>
+    <record id="lost_unreachable" model="crm.lost.reason"><field name="name">Farmer not reachable</field></record>
+    <record id="lost_elsewhere" model="crm.lost.reason"><field name="name">Bought another brand</field></record>
+</odoo>

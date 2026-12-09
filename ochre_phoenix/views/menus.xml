@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm.crm_menu_root" model="ir.ui.menu">
+        <field name="action" ref="action_desk"/>
+    </record>
+
+    <menuitem id="menu_desk" name="Sales Desk" parent="crm.crm_menu_root" action="action_desk" sequence="0"/>
+
+    <menuitem id="menu_pipelines" name="Agri Pipelines" parent="crm.crm_menu_root" sequence="1"/>
+    <menuitem id="menu_dealer" name="Dealer Network" parent="menu_pipelines" action="action_dealer_pipeline" sequence="1"
+              groups="ochre_phoenix.group_field_exec,ochre_phoenix.group_accounts,ochre_phoenix.group_marketing,ochre_phoenix.group_support"/>
+    <menuitem id="menu_booking" name="Season Bookings" parent="menu_pipelines" action="action_booking_pipeline" sequence="2"
+              groups="ochre_phoenix.group_field_exec,ochre_phoenix.group_accounts,ochre_phoenix.group_marketing,ochre_phoenix.group_support"/>
+    <menuitem id="menu_helpline" name="Kisan Helpline" parent="menu_pipelines" action="action_helpline_pipeline" sequence="3"
+              groups="ochre_phoenix.group_helpline,ochre_phoenix.group_marketing,ochre_phoenix.group_support"/>
+    <menuitem id="menu_all_open" name="All records with blockers" parent="menu_pipelines" action="action_blocked" sequence="4"/>
+
+    <menuitem id="menu_field" name="Field" parent="crm.crm_menu_root" sequence="2"/>
+    <menuitem id="menu_dealers" name="Appointed dealers" parent="menu_field" action="action_dealers" sequence="1"/>
+    <menuitem id="menu_visits" name="Field visits" parent="menu_field" action="action_visit" sequence="2"
+              groups="ochre_phoenix.group_field_exec,ochre_phoenix.group_accounts,ochre_phoenix.group_marketing,ochre_phoenix.group_support"/>
+    <menuitem id="menu_meetings" name="Kisan meetings" parent="menu_field" action="action_meeting" sequence="3"/>
+
+    <menuitem id="menu_phoenix_config" name="Agri Sales" parent="crm.crm_menu_config" sequence="0"
+              groups="ochre_phoenix.group_director,base.group_system"/>
+    <menuitem id="menu_districts" name="Districts and field executives" parent="menu_phoenix_config" action="action_district" sequence="1"/>
+    <menuitem id="menu_seasons" name="Seasons and targets" parent="menu_phoenix_config" action="action_season" sequence="2"/>
+    <menuitem id="menu_crops" name="Crops" parent="menu_phoenix_config" action="action_crop" sequence="3"/>
+    <menuitem id="menu_products" name="Products and rates" parent="menu_phoenix_config" action="action_products" sequence="4"/>
+    <menuitem id="menu_settings" name="Settings" parent="menu_phoenix_config" action="action_settings_wizard" sequence="5"/>
+    <menuitem id="menu_give_access" name="Give Access" parent="menu_phoenix_config" action="action_give_access" sequence="6" groups="ochre_phoenix.group_director"/>
+    <menuitem id="menu_users" name="Users and roles" parent="menu_phoenix_config" action="action_users_phoenix" sequence="7"/>
+    <menuitem id="menu_demo" name="Demo Data" parent="menu_phoenix_config" action="action_demo_wizard" sequence="99"/>
+</odoo>

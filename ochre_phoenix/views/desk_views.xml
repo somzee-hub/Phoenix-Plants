@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_desk" model="ir.actions.client">
+        <field name="name">Sales Desk</field>
+        <field name="tag">ochre_phoenix.desk</field>
+    </record>
+</odoo>

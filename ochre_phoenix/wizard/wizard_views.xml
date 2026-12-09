@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_override_wizard" model="ir.ui.view">
+        <field name="name">ochre.phoenix.override.wizard.form</field>
+        <field name="model">ochre.phoenix.override.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Director override">
+                <group>
+                    <field name="lead_id" readonly="1"/>
+                    <field name="stage_id" readonly="1"/>
+                    <field name="open_points" readonly="1"/>
+                    <field name="reason" placeholder="Why this record may move without the open points. Stays on the record and is counted on the Sales Desk."/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Override and move" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_reject_wizard" model="ir.ui.view">
+        <field name="name">ochre.phoenix.reject.wizard.form</field>
+        <field name="model">ochre.phoenix.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject">
+                <group>
+                    <field name="lead_id" readonly="1"/>
+                    <field name="what" readonly="1"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Reject" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_settings_wizard" model="ir.ui.view">
+        <field name="name">ochre.phoenix.settings.wizard.form</field>
+        <field name="model">ochre.phoenix.settings.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Settings">
+                <sheet>
+                    <h2>Agri Sales CRM settings</h2>
+                    <group string="Dealer appointment">
+                        <field name="credit_head_limit"/>
+                        <field name="deposit_distributor"/>
+                        <field name="deposit_retailer"/>
+                        <field name="licence_warn_days"/>
+                    </group>
+                    <group string="Season bookings">
+                        <field name="discount_floor"/>
+                        <field name="booking_advance_pct"/>
+                    </group>
+                    <group string="Helpline and field">
+                        <field name="helpline_sla_hours"/>
+                        <field name="visit_stale_days"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_settings_wizard" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">ochre.phoenix.settings.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_give_access" model="ir.ui.view">
+        <field name="name">ochre.phoenix.give.access.form</field>
+        <field name="model">ochre.phoenix.give.access</field>
+        <field name="arch" type="xml">
+            <form string="Give access">
+                <sheet>
+                    <h2>Give access</h2>
+                    <group>
+                        <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="user_id" invisible="mode != 'existing'" required="mode == 'existing'" options="{'no_create': True}"/>
+                        <field name="name" invisible="mode != 'new'" required="mode == 'new'"/>
+                        <field name="login" invisible="mode != 'new'" required="mode == 'new'"/>
+                        <field name="password" invisible="mode != 'new'" password="True"/>
+                    </group>
+                    <group>
+                        <field name="role" widget="radio"/>
+                        <field name="district_ids" widget="many2many_tags" invisible="role != 'field_exec'"/>
+                        <field name="allowed"/>
+                    </group>
+                    <group string="What this covers">
+                        <field name="preview" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_give_access" model="ir.actions.act_window">
+        <field name="name">Give Access</field>
+        <field name="res_model">ochre.phoenix.give.access</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_demo_wizard" model="ir.ui.view">
+        <field name="name">ochre.phoenix.demo.wizard.form</field>
+        <field name="model">ochre.phoenix.demo.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Demo Data" create="false">
+                <header>
+                    <button name="action_load" type="object" string="Load" class="btn-primary" invisible="demo_loaded"
+                            confirm="Load the demo season: users, dealers, bookings, helpline enquiries and Kisan meetings?"/>
+                    <button name="action_reload" type="object" string="Reload" class="btn-primary" invisible="not demo_loaded"
+                            confirm="Remove the demo records and load them again, dated from today?"/>
+                    <button name="action_unload" type="object" string="Remove" invisible="not demo_loaded"
+                            confirm="Delete every record the demo created? Users, products, districts and settings stay."/>
+                </header>
+                <sheet>
+                    <h2>Demo data</h2>
+                    <group>
+                        <field name="demo_loaded" readonly="1" string="Loaded"/>
+                        <field name="record_count" readonly="1" string="Records created by the demo"/>
+                    </group>
+                    <p><strong>Load</strong> builds a working season in under a minute: 12 districts with appointed dealers, dealer prospects at every stage, Rabi and Kharif bookings, about 70 Kisan helpline enquiries and eight Kisan meetings.
+                        <strong>Reload</strong> removes and loads again dated from today; use it the evening before or the morning of the demo.
+                        <strong>Remove</strong> deletes dealers, prospects, bookings, enquiries, visits, meetings and overrides created by the demo. Users, products, districts, seasons, stages and settings stay, so the database is ready for real data.</p>
+                    <field name="waiting" readonly="1" invisible="not demo_loaded"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_demo_wizard" model="ir.actions.act_window">
+        <field name="name">Demo Data</field>
+        <field name="res_model">ochre.phoenix.demo.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

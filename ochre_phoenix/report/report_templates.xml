@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_style">
+        <style>
+            .ophx, .ophx * { font-family: Arial, Helvetica, sans-serif !important; }
+            .ophx { font-size: 12pt; color: #1A2A4C; }
+            .ophx h2 { font-size: 18pt; margin: 0 0 4px 0; }
+            .ophx .muted { color: #5b6577; font-size: 10pt; }
+            .ophx table.lines { width: 100%; border-collapse: collapse; margin-top: 12px; }
+            .ophx table.lines th { text-align: left; font-weight: bold; border-bottom: 1px solid #1A2A4C; padding: 4px 6px; }
+            .ophx table.lines td { border-bottom: 1px solid #d7dce3; padding: 4px 6px; vertical-align: top; }
+            .ophx table.kv td { padding: 3px 12px 3px 0; vertical-align: top; }
+            .ophx .r { text-align: right; }
+            .ophx .foot { margin-top: 28px; font-size: 9pt; color: #5b6577; border-top: 1px solid #d7dce3; padding-top: 6px; }
+        </style>
+    </template>
+
+    <template id="report_appointment">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_phoenix.report_style"/>
+                    <div class="page ophx">
+                        <p class="muted">Date: <t t-out="(o.date_closed or o.write_date).strftime('%d %b %Y')"/></p>
+                        <p><strong t-out="o.partner_id.name or o.partner_name or o.name"/><br/>
+                            <t t-out="o.ochre_tehsil or ''"/><t t-if="o.ochre_district_id">, <t t-out="o.ochre_district_id.name"/></t><br/>
+                            GSTIN: <t t-out="o.ochre_gstin or 'not given'"/></p>
+                        <h2>Appointment as authorised <t t-out="'distributor' if o.ochre_party_type == 'distributor' else 'retailer'"/></h2>
+                        <p>We are pleased to appoint you as our authorised <t t-out="'distributor' if o.ochre_party_type == 'distributor' else 'retailer'"/>
+                            for the products of <t t-out="o.company_id.name"/> in <t t-out="o.ochre_district_id.name or 'your area'"/>, on the terms below.</p>
+                        <table class="kv">
+                            <tr><td>Fertilizer licence</td><td><t t-out="o.ochre_fert_licence_no or ''"/>, valid till <t t-out="o.ochre_fert_licence_valid and o.ochre_fert_licence_valid.strftime('%d %b %Y') or ''"/></td></tr>
+                            <tr t-if="o.ochre_pest_licence_no"><td>Insecticide licence</td><td><t t-out="o.ochre_pest_licence_no"/></td></tr>
+                            <tr><td>Credit limit</td><td><span t-field="o.ochre_credit_requested" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/> for <t t-out="o.ochre_credit_days"/> days</td></tr>
+                            <tr><td>Security deposit received</td><td><span t-field="o.ochre_deposit_received" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/>, reference <t t-out="o.ochre_deposit_utr or ''"/></td></tr>
+                            <tr><td>Field executive</td><td><t t-out="o.user_id.name or ''"/></td></tr>
+                        </table>
+                        <p style="margin-top:14px">This appointment stays in force while your fertilizer authorisation is valid. Please share the renewed licence before it lapses; bookings stop on the day it expires.
+                            Prices, schemes and credit terms are those communicated by us for each season.</p>
+                        <p style="margin-top:36px">For <t t-out="o.company_id.name"/><br/><br/>Authorised signatory</p>
+                        <p class="foot">Implemented by Ochre | ochre.digital</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_booking">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_phoenix.report_style"/>
+                    <div class="page ophx">
+                        <h2>Season booking confirmation</h2>
+                        <p class="muted"><t t-out="o.ochre_season_id.name or ''"/> | Status: <t t-out="o.stage_id.name"/></p>
+                        <table class="kv">
+                            <tr><td>Dealer</td><td><strong t-out="o.partner_id.name or o.partner_name or ''"/></td></tr>
+                            <tr><td>District</td><td><t t-out="o.ochre_district_id.name or ''"/></td></tr>
+                            <tr><td>Field executive</td><td><t t-out="o.user_id.name or ''"/></td></tr>
+                        </table>
+                        <table class="lines">
+                            <thead><tr><th>Product</th><th>Pack</th><th class="r">Packs</th><th class="r">Rate</th><th class="r">Scheme %</th><th class="r">Amount</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.ochre_booking_line_ids" t-as="l">
+                                    <td><t t-out="l.product_id.name"/></td>
+                                    <td><t t-out="l.pack or ''"/></td>
+                                    <td class="r"><t t-out="'%g' % l.quantity"/></td>
+                                    <td class="r"><t t-out="'{:,.0f}'.format(l.price_unit)"/></td>
+                                    <td class="r"><t t-out="'%g' % (o.ochre_discount_pct or 0)"/></td>
+                                    <td class="r"><t t-out="'{:,.0f}'.format(l.amount)"/></td>
+                                </tr>
+                                <tr><td colspan="5"><strong>Booking value before GST</strong></td><td class="r"><strong><span t-field="o.ochre_booking_total" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/></strong></td></tr>
+                            </tbody>
+                        </table>
+                        <table class="kv" style="margin-top:12px">
+                            <tr><td>Advance due</td><td><span t-field="o.ochre_advance_required" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/></td></tr>
+                            <tr><td>Advance received</td><td><span t-field="o.ochre_advance_received" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/> <t t-if="o.ochre_advance_utr">(reference <t t-out="o.ochre_advance_utr"/>)</t></td></tr>
+                        </table>
+                        <p style="margin-top:14px">Rates are per pack before GST. Dispatch dates are confirmed against stock and the balance payment as per your credit terms. The booking lapses if the dealer licence is not valid on the day of dispatch.</p>
+                        <p class="foot">Implemented by Ochre | ochre.digital</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_kyc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-call="ochre_phoenix.report_style"/>
+                    <div class="page ophx">
+                        <h2>Dealer KYC sheet</h2>
+                        <p class="muted"><t t-out="o.name"/> | Stage: <t t-out="o.stage_id.name"/></p>
+                        <table class="kv">
+                            <tr><td>Firm</td><td><strong t-out="o.partner_name or o.partner_id.name or ''"/></td></tr>
+                            <tr><td>Contact</td><td><t t-out="o.contact_name or ''"/> <t t-out="o.phone or ''"/></td></tr>
+                            <tr><td>Party type</td><td><t t-out="dict(o._fields['ochre_party_type'].selection).get(o.ochre_party_type, '')"/></td></tr>
+                            <tr><td>District, tehsil</td><td><t t-out="o.ochre_district_id.name or ''"/>, <t t-out="o.ochre_tehsil or ''"/></td></tr>
+                            <tr><td>GSTIN</td><td><t t-out="o.ochre_gstin or 'missing'"/></td></tr>
+                            <tr><td>PAN</td><td><t t-out="o.ochre_pan or 'missing'"/></td></tr>
+                            <tr><td>Fertilizer licence</td><td><t t-out="o.ochre_fert_licence_no or 'missing'"/>, valid till <t t-out="o.ochre_fert_licence_valid and o.ochre_fert_licence_valid.strftime('%d %b %Y') or ''"/></td></tr>
+                            <tr><td>Insecticide licence</td><td><t t-out="o.ochre_pest_licence_no or 'not held'"/></td></tr>
+                            <tr><td>Annual potential</td><td><span t-field="o.ochre_annual_potential" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/></td></tr>
+                            <tr><td>Credit asked</td><td><span t-field="o.ochre_credit_requested" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/>, <t t-out="dict(o._fields['ochre_credit_state'].selection).get(o.ochre_credit_state)"/></td></tr>
+                            <tr><td>Visits logged</td><td><t t-out="o.ochre_visit_count"/>, last on <t t-out="o.ochre_last_visit and o.ochre_last_visit.strftime('%d %b %Y') or 'none'"/></td></tr>
+                            <tr t-if="o.ochre_blocker"><td>Open points</td><td><t t-out="o.ochre_blocker"/></td></tr>
+                        </table>
+                        <p class="foot">Implemented by Ochre | ochre.digital</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

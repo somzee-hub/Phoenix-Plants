@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lead_form_phoenix" model="ir.ui.view">
+        <field name="name">crm.lead.form.phoenix</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_set_won_rainbowman']" position="attributes">
+                <attribute name="invisible">ochre_kind or won_status == 'won' or type == 'lead' or not active</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_set_won_rainbowman']" position="before">
+                <field name="ochre_kind" invisible="1"/>
+                <field name="ochre_credit_state" invisible="1"/>
+                <field name="ochre_discount_state" invisible="1"/>
+                <field name="ochre_next_stage_id" invisible="1"/>
+                <button name="action_ochre_next_stage" type="object" string="Move to next stage" class="oe_highlight"
+                        invisible="not ochre_kind or won_status != 'pending' or not active"/>
+                <button name="action_ochre_call_reached" type="object" string="Farmer reached" class="btn-secondary"
+                        invisible="ochre_kind != 'farmer' or won_status != 'pending'"/>
+                <button name="action_ochre_call_not_reached" type="object" string="Not reachable" class="btn-secondary"
+                        invisible="ochre_kind != 'farmer' or won_status != 'pending'"/>
+                <button name="action_ochre_request_credit" type="object" string="Ask credit approval" class="btn-secondary"
+                        invisible="ochre_kind != 'dealer' or ochre_credit_state in ('requested', 'approved') or won_status != 'pending'"/>
+                <button name="action_ochre_approve_credit" type="object" string="Approve credit" class="btn-secondary"
+                        invisible="ochre_kind != 'dealer' or ochre_credit_state != 'requested'"
+                        groups="ochre_phoenix.group_sales_head"/>
+                <button name="action_ochre_reject" type="object" string="Reject credit" class="btn-secondary"
+                        context="{'reject_what': 'credit'}"
+                        invisible="ochre_kind != 'dealer' or ochre_credit_state != 'requested'"
+                        groups="ochre_phoenix.group_sales_head"/>
+                <button name="action_ochre_confirm_deposit" type="object" string="Confirm deposit received" class="btn-secondary"
+                        invisible="ochre_kind != 'dealer' or ochre_deposit_confirmed_by or won_status != 'pending'"
+                        groups="ochre_phoenix.group_accounts"/>
+                <button name="action_ochre_ask_discount" type="object" string="Ask discount approval" class="btn-secondary"
+                        invisible="ochre_kind != 'booking' or ochre_discount_state != 'needed'"/>
+                <button name="action_ochre_approve_discount" type="object" string="Approve discount" class="btn-secondary"
+                        invisible="ochre_kind != 'booking' or ochre_discount_state != 'needed'"
+                        groups="ochre_phoenix.group_director"/>
+                <button name="action_ochre_confirm_advance" type="object" string="Confirm advance received" class="btn-secondary"
+                        invisible="ochre_kind != 'booking' or ochre_advance_confirmed_by or won_status != 'pending'"
+                        groups="ochre_phoenix.group_accounts"/>
+                <button name="action_ochre_override" type="object" string="Director override" class="btn-secondary"
+                        invisible="not ochre_kind or won_status != 'pending' or not ochre_blocker"
+                        groups="ochre_phoenix.group_director"/>
+                <button name="action_ochre_print_letter" type="object" string="Appointment letter" class="btn-secondary"
+                        invisible="ochre_kind != 'dealer' or won_status != 'won'"/>
+                <button name="action_ochre_print_booking" type="object" string="Booking confirmation" class="btn-secondary"
+                        invisible="ochre_kind != 'booking'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_ochre_open_visits" type="object" class="oe_stat_button" icon="fa-map-marker"
+                        invisible="ochre_kind not in ('dealer', 'booking')">
+                    <field name="ochre_visit_count" widget="statinfo" string="Visits"/>
+                </button>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/.." position="before">
+                <div class="alert alert-warning w-100 mb-3" role="alert" invisible="not ochre_blocker">
+                    <field name="ochre_blocker_title" class="fw-bold me-2"/>
+                    <field name="ochre_blocker"/>
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Dealer KYC and credit" name="ochre_dealer" invisible="ochre_kind != 'dealer'">
+                    <group>
+                        <group string="Who">
+                            <field name="ochre_party_type"/>
+                            <field name="ochre_district_id" options="{'no_create': True}"/>
+                            <field name="ochre_tehsil"/>
+                            <field name="ochre_channel"/>
+                            <field name="ochre_annual_potential"/>
+                            <field name="ochre_last_visit"/>
+                            <field name="ochre_days_in_stage"/>
+                        </group>
+                        <group string="Licences and tax">
+                            <field name="ochre_fert_licence_no"/>
+                            <field name="ochre_fert_licence_valid"/>
+                            <field name="ochre_pest_licence_no"/>
+                            <field name="ochre_pest_licence_valid"/>
+                            <field name="ochre_gstin"/>
+                            <field name="ochre_pan"/>
+                            <field name="ochre_shop_photo" widget="image" class="oe_avatar" options="{'size': [120, 90]}"/>
+                        </group>
+                        <group string="Credit">
+                            <field name="ochre_credit_requested"/>
+                            <field name="ochre_credit_days"/>
+                            <field name="ochre_credit_state" readonly="1" decoration-warning="ochre_credit_state == 'requested'"
+                                   decoration-success="ochre_credit_state == 'approved'" decoration-danger="ochre_credit_state == 'rejected'"/>
+                            <field name="ochre_credit_requested_by" readonly="1"/>
+                            <field name="ochre_credit_approved_by" readonly="1"/>
+                            <field name="ochre_credit_approved_on" readonly="1"/>
+                        </group>
+                        <group string="Security deposit">
+                            <field name="ochre_deposit_required"/>
+                            <field name="ochre_deposit_received" readonly="ochre_deposit_confirmed_by"/>
+                            <field name="ochre_deposit_utr" readonly="ochre_deposit_confirmed_by"/>
+                            <field name="ochre_deposit_confirmed_by" readonly="1"/>
+                            <field name="ochre_deposit_confirmed_on" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Season booking" name="ochre_booking" invisible="ochre_kind != 'booking'">
+                    <group>
+                        <group>
+                            <field name="ochre_season_id" options="{'no_create': True}"/>
+                            <field name="ochre_district_id" options="{'no_create': True}"/>
+                            <field name="ochre_dealer_state"/>
+                            <field name="ochre_dealer_licence_valid"/>
+                        </group>
+                        <group>
+                            <field name="ochre_discount_pct"/>
+                            <field name="ochre_discount_state" decoration-warning="ochre_discount_state == 'needed'" decoration-success="ochre_discount_state == 'approved'"/>
+                            <field name="ochre_discount_approved_by" readonly="1" invisible="not ochre_discount_approved_by"/>
+                        </group>
+                    </group>
+                    <field name="ochre_booking_line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="pack"/>
+                            <field name="quantity" sum="Packs"/>
+                            <field name="price_unit"/>
+                            <field name="discount"/>
+                            <field name="amount" sum="Total"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group string="Value">
+                            <field name="ochre_booking_packs"/>
+                            <field name="ochre_booking_total"/>
+                            <field name="ochre_advance_required"/>
+                        </group>
+                        <group string="Booking advance">
+                            <field name="ochre_advance_received" readonly="ochre_advance_confirmed_by"/>
+                            <field name="ochre_advance_utr" readonly="ochre_advance_confirmed_by"/>
+                            <field name="ochre_advance_confirmed_by" readonly="1"/>
+                            <field name="ochre_advance_confirmed_on" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Farmer enquiry" name="ochre_farmer" invisible="ochre_kind != 'farmer'">
+                    <group>
+                        <group>
+                            <field name="ochre_channel"/>
+                            <field name="ochre_meeting_id"/>
+                            <field name="ochre_district_id" options="{'no_create': True}"/>
+                            <field name="ochre_tehsil"/>
+                            <field name="ochre_crop_ids" widget="many2many_tags"/>
+                            <field name="ochre_acreage"/>
+                        </group>
+                        <group>
+                            <field name="ochre_received_at"/>
+                            <field name="ochre_response_due"/>
+                            <field name="ochre_first_response_at" readonly="1"/>
+                            <field name="ochre_sla_state" decoration-danger="ochre_sla_state in ('breached', 'late')" decoration-success="ochre_sla_state == 'met'"/>
+                            <field name="ochre_call_outcome" readonly="1"/>
+                            <field name="ochre_call_attempts" readonly="1"/>
+                            <field name="ochre_dealer_partner_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="ochre_problem"/>
+                        <field name="ochre_advice"/>
+                    </group>
+                </page>
+                <page string="Visits" name="ochre_visits" invisible="ochre_kind not in ('dealer', 'booking')">
+                    <field name="ochre_visit_ids" context="{'default_lead_id': id}">
+                        <list editable="top">
+                            <field name="date"/><field name="user_id"/><field name="visit_type"/><field name="notes"/><field name="next_date"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Gate overrides" name="ochre_overrides" invisible="not ochre_override_ids">
+                    <field name="ochre_override_ids" readonly="1">
+                        <list><field name="date"/><field name="stage_id"/><field name="user_id"/><field name="reason"/></list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_lead_kanban_phoenix" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.phoenix</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']/field[@name='tag_ids']" position="before">
+                <field name="ochre_sla_state" invisible="1"/>
+                <field name="ochre_district_id" class="text-muted small"/>
+                <div invisible="not ochre_blocker" class="text-danger small"><field name="ochre_blocker"/></div>
+                <div invisible="ochre_sla_state != 'breached'" class="text-danger small">Past call-back time</div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_lead_list_phoenix" model="ir.ui.view">
+        <field name="name">crm.lead.list.phoenix</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id" optional="show"/>
+                <field name="team_id" optional="hide"/>
+                <field name="stage_id"/>
+                <field name="ochre_district_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="ochre_channel" optional="hide"/>
+                <field name="ochre_season_id" optional="hide"/>
+                <field name="ochre_days_in_stage" optional="show"/>
+                <field name="ochre_blocker" optional="show" decoration-danger="ochre_blocker"/>
+                <field name="company_currency" column_invisible="1"/>
+                <field name="expected_revenue" sum="Value" widget="monetary" options="{'currency_field': 'company_currency'}" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lead_search_phoenix" model="ir.ui.view">
+        <field name="name">crm.lead.search.phoenix</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="ochre_district_id"/>
+                <filter name="ochre_sla_breach" string="Past call-back time" domain="[('ochre_sla_state', '=', 'breached')]"/>
+                <filter name="ochre_credit_wait" string="Credit waiting approval" domain="[('ochre_credit_state', '=', 'requested')]"/>
+                <filter name="g_district" string="District" context="{'group_by': 'ochre_district_id'}"/>
+                <filter name="g_channel" string="Came through" context="{'group_by': 'ochre_channel'}"/>
+                <filter name="g_season" string="Season" context="{'group_by': 'ochre_season_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_dealer_pipeline" model="ir.actions.act_window">
+        <field name="name">Dealer Network</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('ochre_kind', '=', 'dealer'), ('type', '=', 'opportunity')]</field>
+        <field name="context" eval="{'default_team_id': ref('team_dealer'), 'default_type': 'opportunity', 'default_ochre_party_type': 'retailer'}"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the first retailer or distributor prospect</p><p>Visits, licence, credit and deposit are checked at every step.</p></field>
+    </record>
+    <record id="action_booking_pipeline" model="ir.actions.act_window">
+        <field name="name">Season Bookings</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('ochre_kind', '=', 'booking'), ('type', '=', 'opportunity')]</field>
+        <field name="context" eval="{'default_team_id': ref('team_booking'), 'default_type': 'opportunity'}"/>
+    </record>
+    <record id="action_helpline_pipeline" model="ir.actions.act_window">
+        <field name="name">Kisan Helpline</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('ochre_kind', '=', 'farmer'), ('type', '=', 'opportunity')]</field>
+        <field name="context" eval="{'default_team_id': ref('team_helpline'), 'default_type': 'opportunity', 'default_ochre_party_type': 'farmer', 'default_ochre_channel': 'toll_free'}"/>
+    </record>
+    <record id="action_blocked" model="ir.actions.act_window">
+        <field name="name">All open records</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="view_lead_list_phoenix"/>
+        <field name="domain">[('ochre_kind', '!=', False), ('type', '=', 'opportunity')]</field>
+    </record>
+</odoo>
